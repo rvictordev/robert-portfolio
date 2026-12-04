@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -36,5 +37,18 @@ export default buildConfig({
     },
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    // On Vercel, uploads go to Vercel Blob (the server has no lasting disk). Locally, with no
+    // BLOB_READ_WRITE_TOKEN, the plugin stays off and uploads are saved in ./media as before.
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      collections: { media: true },
+      // Adds the plugin's field to Media in every environment, so the local database (copied
+      // to production) has the same columns as the production schema expects.
+      alwaysInsertFields: true,
+      // Upload from the browser straight to Blob, past Vercel's 4.5 MB request limit.
+      clientUploads: true,
+    }),
+  ],
 })
