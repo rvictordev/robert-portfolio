@@ -1,0 +1,192 @@
+---
+import { getHeader } from '../lib/payload';
+
+const header = await getHeader();
+
+// A trailing arrow typed in the CMS ("Contact ↗") is decoration, so screen readers skip it.
+const splitArrow = (label: string) => {
+	const m = label.match(/^(.*?)\s*([↗↘↖↙→←])$/);
+	return m ? { text: m[1], arrow: m[2] } : { text: label, arrow: null };
+};
+---
+
+<header class="site-header">
+	<div class="wrap topbar">
+		<a class="brand" href="/">
+			{header.brandName}
+			<small>{header.brandTagline}</small>
+		</a>
+		<nav class="nav" aria-label="Main navigation">
+			{header.navLinks?.map((item) => {
+				const { text, arrow } = splitArrow(item.label);
+				return (
+					<a href={item.href}>
+						{text}
+						{arrow && <span aria-hidden="true"> {arrow}</span>}
+					</a>
+				);
+			})}
+		</nav>
+		{header.availability?.show && (
+			<div class="availability"><i class="dot" aria-hidden="true"></i>{header.availability.text}</div>
+		)}
+	</div>
+	<!-- Purely visual: screen readers skip it. -->
+	<div class="progress" aria-hidden="true"><div class="progress__fill"></div></div>
+</header>
+
+<style>
+	.progress {
+		position: fixed;
+		inset: 0 0 auto;
+		height: 4px;
+		z-index: 1000;
+		background: transparent;
+	}
+
+	.progress__fill {
+		height: 100%;
+		width: var(--scroll-progress, 0%);
+		background: var(--accent);
+		transition: width 100ms linear;
+	}
+	/* Sticky across the full width, so Contact and the other links stay one tap away. */
+	/* Frosted glass: a see-through Chalk with the page blurred behind it, a hairline of light
+	   along the top edge and a soft shadow so it lifts off what scrolls underneath. */
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		background: rgb(242 240 234 / 0.58);
+		-webkit-backdrop-filter: blur(18px) saturate(1.5);
+		backdrop-filter: blur(18px) saturate(1.5);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.55),
+			0 8px 24px -18px rgb(52 54 49 / 0.35);
+	}
+
+	/* The line under the header is the glass's edge: lighter, so it reads as a reflection. */
+	.site-header .topbar {
+		border-bottom-color: rgb(52 54 49 / 0.12);
+	}
+
+	/* No blur support, or the visitor asked for less transparency: a solid header. */
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		.site-header {
+			background: var(--paper);
+		}
+	}
+
+	@media (prefers-reduced-transparency: reduce) {
+		.site-header {
+			background: var(--paper);
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
+	}
+
+	.topbar {
+		min-height: 82px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 32px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.brand {
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: -0.04em;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	.brand small {
+		display: block;
+		margin-top: 3px;
+		font: 10px var(--mono);
+		color: var(--muted);
+		letter-spacing: 0.04em;
+	}
+
+	.nav {
+		display: flex;
+		gap: 34px;
+		font-size: 12px;
+		color: var(--body);
+	}
+
+	.nav a {
+		padding: 14px 0;
+		transition: color 0.2s;
+	}
+
+	.nav a:hover {
+		color: var(--accent);
+	}
+
+	.availability {
+		font: 10px var(--mono);
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--muted);
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--accent);
+		display: inline-block;
+	}
+
+	@media (max-width: 1000px) {
+		.availability {
+			display: none;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.topbar {
+			min-height: 70px;
+			flex-wrap: wrap;
+			padding: 10px 0;
+		}
+
+		.nav {
+			gap: 0 18px;
+			flex-wrap: wrap;
+		}
+	}
+</style>
+<script>
+	const bar = document.querySelector(".progress__fill");
+
+	function updateProgress() {
+	const scrollableHeight =
+		document.documentElement.scrollHeight - window.innerHeight;
+
+	const progress =
+		scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
+
+	bar.style.setProperty("--scroll-progress", `${progress}%`);
+	}
+
+	window.addEventListener("scroll", updateProgress, { passive: true });
+	window.addEventListener("resize", updateProgress);
+	updateProgress();
+</script>
+<script>
+	// Shares the header's real height (it wraps onto two lines on phones) as --header-h, so
+	// screen-tall blocks such as the project page's cover and text can sit exactly under it.
+	const siteHeader = document.querySelector<HTMLElement>('.site-header');
+	if (siteHeader) {
+		new ResizeObserver(() => {
+			document.documentElement.style.setProperty('--header-h', `${siteHeader.offsetHeight}px`);
+		}).observe(siteHeader);
+	}
+</script>

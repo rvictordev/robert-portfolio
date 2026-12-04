@@ -1,0 +1,296 @@
+---
+import { Image } from 'astro:assets';
+import type { Media } from '../../../cms/src/payload-types';
+import { getSite, mediaUrl } from '../lib/payload';
+
+const { hero } = await getSite();
+// depth=1 returns the upload as an object; a bare id means it could not be resolved.
+const portrait = typeof hero.portrait === 'object' && hero.portrait?.url ? (hero.portrait as Media) : null;
+// Each new line typed in the CMS becomes its own line in the headline.
+const headlineLines = (hero.headline ?? '').split('\n');
+---
+
+<section class:list={['intro', { 'has-portrait': portrait }]}>
+	<div class="hero-glow" aria-hidden="true"></div>
+	<div class="eyebrow">{hero.eyebrow}</div>
+	<h1>
+		{headlineLines.map((line, i) => (i === 0 ? line : <><br />{line}</>))}{' '}<em>{hero.headlineAccent}</em>
+	</h1>
+	<div class="intro-note">
+		<p>
+			{hero.introLead && <strong>{hero.introLead}</strong>}{hero?.introFirst} <em>{hero?.introHighlight}</em> {hero?.introSecond}
+		</p>
+		<a class="arrow-link" href="/#work">{hero.ctaLabel} <span aria-hidden="true">↘</span></a>
+	</div>
+	{
+		portrait && (
+			<div class="portrait">
+				<Image
+					src={mediaUrl(portrait)}
+					alt={portrait.alt ?? ''}
+					width={portrait.width ?? 1200}
+					height={portrait.height ?? 1500}
+					widths={[400, 640, 960, 1280]}
+					sizes="(max-width: 760px) 320px, 480px"
+					loading="eager"
+					fetchpriority="high"
+				/>
+			</div>
+		)
+	}
+</section>
+
+<style>
+	.intro {
+		padding: 102px 0 88px;
+		display: grid;
+		grid-template-columns: 1.05fr 0.7fr;
+		/* Row 1: the eyebrow. Row 2: the headline beside the note. Sharing row 2 makes
+		   the note exactly as tall as the headline (the split anchor). */
+		grid-template-areas:
+			'eyebrow .'
+			'headline note';
+		column-gap: 10%;
+		align-items: stretch;
+		position: relative;
+		isolation: isolate;
+	}
+
+	/* A slow-moving wash of the site's greens behind the hero. Always at least 1920px wide,
+	   centred, so wide screens never see its edge; body clips the overflow. */
+	.hero-glow {
+		position: absolute;
+		/* Starts up behind the sticky header, so its glass shows the tint before any scroll. */
+		top: -130px;
+		bottom: 0;
+		left: 50%;
+		width: max(100vw, 1920px);
+		translate: -50% 0;
+		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+		/* Fade in under the header and out before Selected work, so there are no hard edges. */
+		mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), #000 22%, #000 75%, transparent);
+	}
+
+	.hero-glow::before {
+		content: '';
+		position: absolute;
+		inset: -25%;
+		/* Kept light enough that the small grey text still passes 4.5:1 at the darkest point. */
+		background:
+			radial-gradient(30% 45% at 22% 40%, rgb(70 104 200 / 0.16), transparent 70%),
+			radial-gradient(28% 42% at 74% 34%, rgb(174 188 222 / 0.45), transparent 70%),
+			radial-gradient(36% 50% at 50% 76%, rgb(222 214 196 / 0.7), transparent 70%);
+		/* Moving the layer (not the gradient itself) keeps the animation on the GPU. */
+		animation: hero-drift 16s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+
+	@keyframes hero-drift {
+		0% {
+			transform: translate3d(-12%, -4%, 0) rotate(0deg) scale(1);
+		}
+		50% {
+			transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1.12);
+		}
+		100% {
+			transform: translate3d(12%, -3%, 0) rotate(-6deg) scale(1.04);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-glow::before {
+			animation: none;
+		}
+	}
+
+	/* The small text sits on the gradient, so it is a step darker than elsewhere: at the
+	   gradient's darkest point it still reaches 5:1 contrast (WCAG AA needs 4.5:1). */
+	.eyebrow {
+		grid-area: eyebrow;
+		color: var(--body);
+	}
+
+	h1 {
+		grid-area: headline;
+	}
+
+	.intro-note {
+		grid-area: note;
+	}
+
+	h1 {
+		font: 500 clamp(54px, 8vw, 108px) / 0.98 var(--serif);
+		letter-spacing: -0.065em;
+		margin: 22px 0 0;
+		max-width: 760px;
+		/* Trim the box to the cap height and the last baseline, so its edges are
+		   the visible edges of the letters. Browsers without support keep the old box. */
+		text-box: trim-both cap alphabetic;
+	}
+
+	h1 em, p em {
+		font-weight: 500;
+		color: var(--accent);
+	}
+
+	/* The paragraph starts on the headline's first cap line; the link sits on its last baseline. */
+	.intro-note {
+		max-width: 345px;
+		margin-top: 22px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: flex-start;
+	}
+
+	.intro-note p {
+		font-size: 16px;
+		line-height: 1.65;
+		color: var(--body);
+		margin: 0;
+		/* The first line's capitals line up with the headline's capitals. */
+		text-box: trim-start cap alphabetic;
+	}
+
+	.intro-note strong {
+		font-weight: 500;
+		color: var(--ink);
+	}
+
+	.arrow-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 26px;
+		padding: 14px 0 6px;
+		border-bottom: 1px solid currentColor;
+		color: var(--accent);
+		font: 11px var(--mono);
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+	}
+
+	.arrow-link span {
+		font-size: 16px;
+		transition: transform 0.2s;
+	}
+
+	.arrow-link:hover {
+		color: var(--accent-deep);
+	}
+
+	.arrow-link:hover span {
+		transform: translate(3px, 3px);
+	}
+
+	/* With a portrait: the split hero. Words on the left (eyebrow, headline, then the note
+	   under it), the round portrait on the right, touching the container's right edge and
+	   centred on the words beside it. */
+	.intro.has-portrait {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
+		grid-template-rows: auto auto 1fr;
+		grid-template-areas:
+			'eyebrow  .'
+			'headline portrait'
+			'note     portrait';
+		column-gap: 8%;
+	}
+
+	.has-portrait .intro-note {
+		align-self: end;
+		max-width: 420px;
+		margin-top: 56px;
+	}
+
+	.has-portrait .arrow-link {
+		margin-top: 32px;
+	}
+
+	.portrait {
+		grid-area: portrait;
+		/* Width comes from the column, height from the ratio. Stretching would do it the other
+		   way round and push the photo past the container's right edge. */
+		align-self: center;
+		justify-self: end;
+		width: 100%;
+		max-width: 480px;
+		margin-top: 22px;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		overflow: hidden;
+		/* A cut-out PNG (transparent background) sits on Charcoal. A normal photo just fills it. */
+		background: var(--charcoal);
+		/* Enters once on load, like the rest of the hero settling in. */
+		animation: portrait-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	.portrait img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 20%;
+	}
+
+	@keyframes portrait-in {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.portrait {
+			animation: none;
+		}
+	}
+
+	@media (max-width: 1024px) and (min-width: 761px) {
+		.intro.has-portrait {
+			column-gap: 6%;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.intro.has-portrait {
+			grid-template-columns: 1fr;
+			grid-template-rows: auto;
+			grid-template-areas:
+				'eyebrow'
+				'headline'
+				'portrait'
+				'note';
+		}
+
+		.portrait {
+			justify-self: start;
+			margin-top: 40px;
+			max-width: 320px;
+		}
+
+		.has-portrait .intro-note {
+			margin-top: 32px;
+		}
+
+		.intro {
+			padding: 74px 0 64px;
+			grid-template-columns: 1fr;
+			grid-template-areas:
+				'eyebrow'
+				'headline'
+				'note';
+		}
+
+		.intro-note {
+			margin-top: 34px;
+		}
+	}
+
+	@media (max-width: 420px) {
+		h1 {
+			font-size: 54px;
+		}
+	}
+</style>

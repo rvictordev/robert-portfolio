@@ -1,0 +1,160 @@
+---
+import { getProjects, projectHref, projectType } from '../lib/payload';
+
+// Every project, featured or not, in alphabetical order.
+const rows = (await getProjects()).sort((a, b) => a.name.localeCompare(b.name));
+
+// On phones the list starts with this many rows and a "Show all" button.
+const PREVIEW = 8;
+const collapsible = rows.length > PREVIEW;
+---
+
+<section id="index" class="work-index" aria-labelledby="index-label">
+	<div class="section-head">
+		<h2 id="index-label" class="section-title">Index of work</h2>
+		<div>A — Z&nbsp;&nbsp; / &nbsp;&nbsp;{String(rows.length).padStart(2, '0')}</div>
+	</div>
+	<ol class="rows" id="index-rows">
+		{
+			rows.map((project, i) => (
+					<li>
+						<a class="row" href={projectHref(project)}>
+							<span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+							<span class="name">{project.name}</span>
+							<span class="type">
+								{projectType(project)}
+								{project.year && <> · {project.year}</>}
+							</span>
+						</a>
+					</li>
+				))
+		}
+	</ol>
+	{
+		collapsible && (
+			// Hidden until the script runs, so without JavaScript the full list simply shows.
+			<button class="toggle" type="button" aria-controls="index-rows" aria-expanded="true" hidden>
+				Show all {rows.length} projects
+			</button>
+		)
+	}
+</section>
+
+<script>
+	// Phones only: collapse the index to its first rows, with a button to expand it.
+	const section = document.querySelector<HTMLElement>('.work-index');
+	const button = section?.querySelector<HTMLButtonElement>('.toggle');
+	if (section && button) {
+		const total = section.querySelectorAll('.rows li').length;
+		const setOpen = (open: boolean) => {
+			section.classList.toggle('is-collapsed', !open);
+			button.setAttribute('aria-expanded', String(open));
+			button.textContent = open ? 'Show fewer' : `Show all ${total} projects`;
+		};
+		button.hidden = false;
+		setOpen(false);
+		button.addEventListener('click', () => {
+			const opening = button.getAttribute('aria-expanded') !== 'true';
+			setOpen(opening);
+			// After collapsing, bring the list back into view so the reader isn't left far below it.
+			if (!opening) section.scrollIntoView({ block: 'start' });
+		});
+	}
+</script>
+
+<style>
+	.work-index {
+		padding-bottom: 140px;
+	}
+
+	/* A book-style index: A–Z runs down each column, then on to the next. */
+	.rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--ink);
+		columns: 3;
+		column-gap: 40px;
+	}
+
+	.rows li {
+		border-bottom: 1px solid var(--line);
+		break-inside: avoid;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 28px minmax(0, 1fr);
+		gap: 4px 12px;
+		align-items: baseline;
+		padding: 14px 0;
+	}
+
+	.num,
+	.type {
+		font: 10px var(--mono);
+		color: var(--muted);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.type {
+		grid-column: 2;
+	}
+
+	.name {
+		font: 500 22px / 1.15 var(--serif);
+		letter-spacing: -0.03em;
+		transition: color 0.2s;
+	}
+
+	.row:hover .name,
+	.row:focus-visible .name {
+		color: var(--accent);
+	}
+
+	/* Only shown on phones, and only once the script has run. */
+	.toggle {
+		display: none;
+		margin-top: 28px;
+		padding: 14px 0 6px;
+		background: none;
+		border: 0;
+		border-bottom: 1px solid var(--ink);
+		color: var(--ink);
+		font: 11px var(--mono);
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+
+	.toggle:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
+	}
+
+	@media (max-width: 1024px) {
+		.rows {
+			columns: 2;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.work-index {
+			padding-bottom: 95px;
+		}
+
+		.rows {
+			columns: 1;
+		}
+
+		.toggle:not([hidden]) {
+			display: inline-block;
+		}
+
+		/* n + 9 hides everything after PREVIEW (8) rows; change both together. */
+		.work-index.is-collapsed .rows li:nth-child(n + 9) {
+			display: none;
+		}
+	}
+</style>

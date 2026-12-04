@@ -1,0 +1,128 @@
+---
+// A small link to the previous or next project: its cover as a thumbnail beside its name.
+// Used in the bar at the foot of a project page, on either side of "All work".
+import { Image } from 'astro:assets';
+import type { Media, Project } from '../../../cms/src/payload-types';
+import { mediaUrl, projectHref } from '../lib/payload';
+
+interface Props {
+	project: Project;
+	direction: 'prev' | 'next';
+}
+
+const { project, direction } = Astro.props;
+const image = typeof project.image === 'object' ? (project.image as Media) : null;
+const label = direction === 'prev' ? 'Previous' : 'Next';
+---
+
+<a class:list={['adjacent', `adjacent--${direction}`]} href={projectHref(project)} rel={direction}>
+	{
+		image && (
+			<span class="thumb" aria-hidden="true">
+				<Image
+					src={mediaUrl(image)}
+					alt=""
+					width={image.width ?? 1496}
+					height={image.height ?? 720}
+					widths={[128, 256]}
+					sizes="64px"
+					loading="lazy"
+				/>
+			</span>
+		)
+	}
+	<span class="text">
+		<span class="label">{label}</span>
+		<span class="name">{project.name}</span>
+	</span>
+</a>
+
+<style>
+	.adjacent {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+		/* The visible marks are small; the padding keeps the tap target comfortable. */
+		padding: 10px 0;
+	}
+
+	/* Next mirrors Previous: thumbnail on the outside edge, words towards the centre. */
+	.adjacent--next {
+		flex-direction: row-reverse;
+		text-align: right;
+	}
+
+	.thumb {
+		flex: none;
+		width: 64px;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		background: var(--image);
+	}
+
+	.thumb img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 0;
+		filter: saturate(0.76);
+		transition: filter 0.3s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+
+	.text {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.label {
+		font: 10px var(--mono);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	/* Long names stop at the column edge instead of pushing "All work" off centre. */
+	.name {
+		font: 500 16px / 1.1 var(--serif);
+		letter-spacing: -0.01em;
+		color: var(--ink);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		transition: color 0.2s;
+	}
+
+	.adjacent:hover .name,
+	.adjacent:focus-visible .name {
+		color: var(--accent);
+	}
+
+	.adjacent:hover img,
+	.adjacent:focus-visible img {
+		filter: saturate(1);
+		transform: scale(1.06);
+	}
+
+	@media (max-width: 760px) {
+		.adjacent {
+			gap: 8px;
+		}
+
+		.thumb {
+			width: 44px;
+		}
+
+		.name {
+			font-size: 14px;
+		}
+
+		/* The thumbnail's side already says which way it goes; the name gets the room. */
+		.label {
+			display: none;
+		}
+	}
+</style>

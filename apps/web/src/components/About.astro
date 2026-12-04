@@ -1,0 +1,218 @@
+---
+import { getSite } from '../lib/payload';
+
+const { about } = await getSite();
+// Each new line typed in the CMS becomes its own line in the heading.
+const headingLines = (about.heading ?? '').split('\n');
+
+// Tech stack: grouped in the order the groups first appear in the CMS.
+const groupLabels: Record<string, string> = {
+	build: 'Build',
+	cms: 'CMS & data',
+	tooling: 'Tooling',
+	design: 'Design',
+};
+const stack = about.techStack ?? [];
+const groups = [...new Set(stack.map((tool) => tool.group))].map((group) => ({
+	label: groupLabels[group] ?? group,
+	tools: stack.filter((tool) => tool.group === group),
+}));
+// Each logo's drawn size at 40px (from icons.mjs), so the page reserves its box before it loads.
+const iconSize: Record<string, [number, number]> = {
+	astro: [32, 40], css: [40, 40], docker: [40, 29], figma: [27, 40], github: [40, 39], html: [40, 40],
+	javascript: [40, 40], nextjs: [40, 40], nodejs: [35, 40], payload: [34, 40], php: [40, 21],
+	playwright: [40, 30], pnpm: [40, 29], postgres: [39, 40], react: [40, 36], shopify: [35, 40],
+	tailwindcss: [40, 24], typescript: [40, 40], vercel: [40, 35], vitest: [40, 37], wordpress: [40, 40],
+	mysql: [40, 39], 'claude-code': [40, 25],
+};
+---
+
+<section id="about" class="about">
+	<div>
+		<div class="eyebrow">{about.eyebrow}</div>
+		<h2>{headingLines.map((line, i) => (i === 0 ? line : <><br />{line}</>))}</h2>
+	</div>
+	<div class="about-copy">
+		{about.paragraphs?.map((paragraph) => <p>{paragraph.text}</p>)}
+		<dl class="facts">
+			{
+				about.facts?.map((fact) => (
+					<div>
+						<dt>{fact.label}</dt>
+						<dd>{fact.value}</dd>
+					</div>
+				))
+			}
+		</dl>
+		{
+			groups.length > 0 && (
+				<div class="stack">
+					<h3 class="stack-title">Tech stack</h3>
+					{groups.map((group) => (
+						<div class="stack-row">
+							<div class="stack-group">{group.label}</div>
+							<ul class="stack-tools">
+								{group.tools.map((tool) => {
+									const [w, h] = (tool.icon && iconSize[tool.icon]) || [40, 40];
+									return (
+										<li>
+											{tool.icon && (
+												<img src={`/icons/${tool.icon}.svg`} alt="" width={w / 2} height={h / 2} loading="lazy" />
+											)}
+											{tool.name}
+										</li>
+									);
+								})}
+							</ul>
+						</div>
+					))}
+				</div>
+			)
+		}
+	</div>
+</section>
+
+<style>
+	.about {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10%;
+		padding-bottom: 130px;
+	}
+
+	h2 {
+		font: 500 clamp(36px, 5vw, 60px) / 1.08 var(--serif);
+		letter-spacing: -0.05em;
+		margin: 16px 0;
+	}
+
+	.about-copy {
+		padding-top: 28px;
+	}
+
+	.about-copy p {
+		font-size: 14px;
+		line-height: 1.8;
+		color: var(--muted);
+		max-width: 430px;
+		margin: 14px 0;
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 25px;
+		margin: 35px 0 0;
+		padding-top: 22px;
+		border-top: 1px solid var(--line);
+	}
+
+	dt {
+		font: 10px var(--mono);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+		margin-bottom: 8px;
+	}
+
+	dd {
+		margin: 0;
+		font-size: 12px;
+	}
+
+	/* Tech stack: a label row like the facts, then one hairline row per group, each tool its
+	   real logo (in the maker's own colours) beside its name. */
+	.stack {
+		margin-top: 44px;
+		padding-top: 22px;
+		border-top: 1px solid var(--line);
+	}
+
+	.stack-title {
+		font: 10px var(--mono);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+		margin: 0 0 6px;
+	}
+
+	.stack-row {
+		display: grid;
+		grid-template-columns: 110px 1fr;
+		gap: 12px 20px;
+		align-items: start;
+		padding: 14px 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	/* Same line height as a tool row (its 20px logo), so the label sits level with the first row. */
+	.stack-group {
+		font: 10px / 20px var(--mono);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.stack-tools {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 22px;
+	}
+
+	.stack-tools li {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 20px;
+		font-size: 13px;
+		color: var(--ink);
+	}
+
+	.stack-tools img {
+		display: block;
+		flex: none;
+	}
+
+	/* Tablets and small laptops: one column, so the facts and the tech stack get the full width
+	   instead of a narrow right-hand column. The text keeps a comfortable line length. */
+	@media (max-width: 1100px) and (min-width: 761px) {
+		.about {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+
+		h2 {
+			max-width: 640px;
+		}
+
+		.about-copy p {
+			max-width: 600px;
+		}
+
+		.facts {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 760px) {
+		.stack-row {
+			grid-template-columns: 1fr;
+			gap: 10px;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.about {
+			grid-template-columns: 1fr;
+			gap: 0;
+			padding-bottom: 90px;
+		}
+
+		.about-copy {
+			padding-top: 0;
+		}
+	}
+</style>

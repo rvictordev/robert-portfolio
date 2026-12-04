@@ -1,0 +1,156 @@
+---
+import { Image } from 'astro:assets';
+import type { Media } from '../../../cms/src/payload-types';
+import { getFeaturedProjects, mediaUrl, projectHref, projectType } from '../lib/payload';
+
+const projects = await getFeaturedProjects();
+const count = String(projects.length).padStart(2, '0');
+
+// The year range only shows once projects have years filled in.
+const years = projects.map((p) => Number(p.year)).filter(Boolean);
+const workRange = years.length ? `${Math.min(...years)} — ${Math.max(...years)}` : null;
+---
+
+<section id="work" aria-labelledby="work-label">
+	<div class="section-head">
+		<h2 id="work-label" class="section-title">Selected work</h2>
+		<div>{workRange && <>{workRange}&nbsp;&nbsp; / &nbsp;&nbsp;</>}{count}</div>
+	</div>
+	<div class="projects">
+		{
+			projects.map((project, i) => {
+				const image = project.image as Media;
+				return (
+					<a class="project" href={projectHref(project)}>
+						<div class="project-image">
+							<Image
+								src={mediaUrl(image)}
+								alt={image.alt}
+								width={image.width ?? 1496}
+								height={image.height ?? 720}
+								widths={[480, 800, 1200]}
+								sizes="(max-width: 760px) calc(100vw - 40px), 50vw"
+								loading={i < 2 ? 'eager' : 'lazy'}
+							/>
+						</div>
+						<div class="project-meta">
+							<h3 class="project-name">{project.name}</h3>
+							<div class="project-type">{projectType(project)}</div>
+						</div>
+						<p class="project-desc">{project.description}</p>
+					</a>
+				);
+			})
+		}
+	</div>
+</section>
+
+<style>
+	/* Same gap before the next section as the Index of work leaves before About. */
+	#work {
+		padding-bottom: 140px;
+	}
+
+	.projects {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 64px 40px;
+		align-items: start;
+	}
+
+	.project {
+		display: block;
+	}
+
+	/* Staggered columns: the right-hand cards sit lower than the left. */
+	.project:nth-child(even) {
+		margin-top: 115px;
+	}
+
+	.project-image {
+		overflow: hidden;
+		background: var(--image);
+		/* One shared 3:2 landscape ratio: equal cards, and the same crop works as a hero banner. */
+		aspect-ratio: 3 / 2;
+		/* The screenshot sits inside the card with even space around it, so nothing is cropped. */
+		display: grid;
+		place-items: center;
+		padding: 7%;
+	}
+
+	.project-image img {
+		/* Any size of screenshot fits whole: it scales down until both sides fit. */
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: auto;
+		display: block;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.22);
+		filter: saturate(0.76);
+		transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+
+	.project:hover img,
+	.project:focus-visible img {
+		transform: scale(1.035);
+	}
+
+	.project-meta {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 4px 16px;
+		margin-top: 15px;
+	}
+
+	.project-name {
+		font: 500 21px var(--serif);
+		letter-spacing: -0.025em;
+		margin: 0;
+	}
+
+	.project-type {
+		font: 10px var(--mono);
+		color: var(--muted);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.project-desc {
+		font-size: 12px;
+		color: var(--muted);
+		margin: 6px 0 0;
+	}
+
+	@media (max-width: 760px) {
+		#work {
+			padding-bottom: 95px;
+		}
+
+		.projects {
+			grid-template-columns: 1fr;
+			gap: 42px;
+		}
+
+		.project:nth-child(even) {
+			margin-top: 0;
+		}
+
+		/* Less space around the screenshot on phones, so it shows bigger. */
+		.project-image {
+			padding: 4%;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.project-meta {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 8px;
+		}
+
+		.project-name {
+			font-size: 20px;
+		}
+	}
+</style>

@@ -1,0 +1,167 @@
+:root {
+	/* 60 / 30 / 10: Chalk is the ground, Charcoal the text, rules and the dark footer,
+	   Cobalt only for actions and the one thing on a screen that should catch the eye. */
+	--chalk: #f2f0ea;
+	--charcoal: #343631;
+	--cobalt: #4668c8;
+
+	--paper: var(--chalk);
+	--paper-deep: #e8e6df;
+	--ink: var(--charcoal);
+	--body: #4d4f4a; /* 7.3:1 on Chalk */
+	--muted: #62645e; /* 5.1:1 on Chalk: labels and meta only */
+	--line: #dad8d1;
+	--line-deep: #cdcbc4;
+	--image: #e3e1d9;
+	/* Cobalt is 4.5:1 on Chalk, and Chalk text on a Cobalt button is 4.5:1 too. */
+	--accent: var(--cobalt);
+	--accent-deep: #3a58ad; /* the button's hover and press */
+	/* On Charcoal, Cobalt is too dark (2.4:1, under the 3:1 a control needs), so a lighter
+	   Cobalt stands in: 5.8:1 against Charcoal, and Charcoal text on it is 5.8:1 too. */
+	--accent-on-dark: #9db2ec;
+	--accent-on-dark-hover: #b8c8f2; /* 7.3:1 */
+	--muted-on-dark: #c6c7c1; /* 7.2:1 on Charcoal: small grey text stays easy to read */
+	--line-on-dark: rgb(242 240 234 / 0.16);
+	--serif: 'Playfair Display', Georgia, serif;
+	--sans: 'DM Sans', Arial, sans-serif;
+	--mono: 'DM Mono', monospace;
+	/* The sticky header's height. Header.astro measures the real value; this is the first guess. */
+	--header-h: 82px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	/* Jumps to #work, #index or #contact, and keyboard focus, land below the sticky header. */
+	scroll-padding-top: 96px;
+	/* The hero gradient is wider than the screen; clip it at the viewport. `clip` (unlike
+	   `hidden`) makes no scroll container, so the sticky header keeps working. */
+	overflow-x: clip;
+}
+
+body {
+	/* The clip on html goes to the viewport, where it still leaves the page measuring as wide as
+	   the 1920px hero gradient, so phones can pan or zoom out sideways. Clipping body itself
+	   keeps the page exactly the screen's width. */
+	overflow-x: clip;
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: 15px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+a:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+img {
+	max-width: 100%;
+}
+
+::selection {
+	background: rgb(70 104 200 / 0.2);
+	color: var(--ink);
+}
+
+/* Hidden until focused with the keyboard, then shown above the sticky header. */
+.skip-link {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	z-index: 20;
+	padding: 12px 16px;
+	background: var(--ink);
+	color: var(--paper);
+	font: 11px var(--mono);
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	translate: 0 -200%;
+}
+
+.skip-link:focus-visible {
+	translate: 0 0;
+	outline-color: var(--ink);
+}
+
+/* Text for screen readers only, e.g. "(opens in a new tab)". */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.wrap {
+	width: min(1320px, calc(100% - 96px));
+	margin-inline: auto;
+}
+
+.eyebrow {
+	font: 10px var(--mono);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.section-head {
+	border-top: 1px solid var(--line);
+	padding: 18px 0 22px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	font: 10px var(--mono);
+	color: var(--muted);
+}
+
+.section-head .section-title {
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	margin: 0;
+	font: inherit;
+}
+
+@media (max-width: 760px) {
+	:root {
+		--header-h: 109px;
+	}
+
+	html {
+		scroll-padding-top: 130px;
+	}
+
+	.wrap {
+		width: calc(100% - 40px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+	}
+}

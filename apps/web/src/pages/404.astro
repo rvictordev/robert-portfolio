@@ -1,0 +1,171 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getHeader, getProjects, projectHref } from '../lib/payload';
+
+const { brandName } = await getHeader();
+// A few real projects to go to instead, in the CMS Order (featured ones come first).
+const suggestions = (await getProjects()).slice(0, 4);
+---
+
+<Layout
+	title={`Page not found — ${brandName}`}
+	description="This page doesn't exist. Every project is listed in the index on the home page."
+	noindex
+>
+	<Header />
+	<main id="top" class="wrap">
+		<section class="lost">
+			<h1>Nothing<br />lives <em>here.</em></h1>
+			<div class="lost-note">
+				<p>
+					<strong>This page doesn't exist.</strong> The link may be old or mistyped. Every project
+					is listed in the index on the home page.
+				</p>
+				<a class="arrow-link" href="/#index">Browse the index <span aria-hidden="true">↘</span></a>
+			</div>
+		</section>
+
+		<nav class="suggest" aria-labelledby="suggest-label">
+			<div class="section-head">
+				<h2 id="suggest-label" class="section-title">Or start with</h2>
+			</div>
+			<ul>
+				{
+					suggestions.map((p) => (
+						<li>
+							<a href={projectHref(p)}>{p.name}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</main>
+	<Footer />
+</Layout>
+
+<style>
+	/* The same split anchor as the home intro and project titles. */
+	.lost {
+		display: grid;
+		grid-template-columns: 1.05fr 0.7fr;
+		column-gap: 10%;
+		align-items: stretch;
+		padding: 102px 0 96px;
+	}
+
+	h1 {
+		font: 500 clamp(54px, 8vw, 108px) / 0.98 var(--serif);
+		letter-spacing: -0.04em;
+		margin: 0;
+		text-box: trim-both cap alphabetic;
+	}
+
+	h1 em {
+		color: var(--accent);
+	}
+
+	.lost-note {
+		max-width: 345px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: flex-start;
+	}
+
+	.lost-note p {
+		font-size: 16px;
+		line-height: 1.65;
+		color: var(--body);
+		margin: 0;
+		text-box: trim-start cap alphabetic;
+	}
+
+	.lost-note strong {
+		font-weight: 500;
+		color: var(--ink);
+	}
+
+	.arrow-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 26px;
+		padding: 14px 0 6px;
+		border-bottom: 1px solid currentColor;
+		color: var(--accent);
+		font: 11px var(--mono);
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+	}
+
+	.arrow-link span {
+		font-size: 16px;
+		transition: transform 0.2s;
+	}
+
+	.arrow-link:hover {
+		color: var(--accent-deep);
+	}
+
+	.arrow-link:hover span {
+		transform: translate(3px, 3px);
+	}
+
+	.suggest {
+		padding-bottom: 140px;
+	}
+
+	.suggest ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		column-gap: 40px;
+		border-top: 1px solid var(--ink);
+	}
+
+	.suggest li {
+		border-bottom: 1px solid var(--line);
+	}
+
+	.suggest a {
+		display: block;
+		padding: 16px 0;
+		font: 500 22px / 1.15 var(--serif);
+		letter-spacing: -0.03em;
+		transition: color 0.2s;
+	}
+
+	.suggest a:hover,
+	.suggest a:focus-visible {
+		color: var(--accent);
+	}
+
+	@media (max-width: 1024px) {
+		.suggest ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 760px) {
+		.lost {
+			grid-template-columns: 1fr;
+			padding: 74px 0 64px;
+		}
+
+		.lost-note {
+			margin-top: 34px;
+		}
+
+		.suggest {
+			padding-bottom: 95px;
+		}
+
+		.suggest ul {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
