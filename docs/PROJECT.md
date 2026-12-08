@@ -1,6 +1,6 @@
 # Fieldnotes Portfolio — Project Plan
 
-Status: draft v16 · Last updated: 2026-12-04
+Status: draft v16 · Last updated: 2026-12-08
 
 Change from v1: the site is now two kinds of page, a single home page carrying all information and one inner page per project. Journal pages and a separate About page are out of the first release.
 
@@ -16,7 +16,7 @@ Change in v7: Phase 2 is done. The home page renders entirely from Payload, and 
 
 Change in v8: Phase 3 is done. Every project has a page at `/work/<slug>`, and the home page cards and index rows now open it instead of the live site. The live site is linked from the project page ("Visit the live site"). Overview and case study only show when they have content, so a project with neither is a title, the screenshot, its details and the next project.
 
-Change in v9: Phase 4 is done. The site has a sitemap, `robots.txt`, canonical links, an on-brand 404 page, an "R" monogram favicon and a skip link. An axe scan (WCAG 2.2 AA plus best practices) finds no violations on the home page, a project page or the 404 page, at 1440px and 375px. The site's public address comes from `SITE_URL`, to be set at deploy.
+Change in v9: Phase 4 is done. The site has a sitemap, `robots.txt`, canonical links, an on-brand 404 page, an "R" monogram favicon and a skip link. An axe scan (WCAG 2.2 AA plus best practices) finds no violations on the home page, a project page or the 404 page, at 1440px and 375px. The public URL uses `SITE_URL` when set, otherwise Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, with a localhost fallback for local development.
 
 Change in v10: the CMS content was tidied. The Quote tab is removed from the `site` global (fields and database columns). The hero intro, header tagline and SEO description now describe Robert as a web developer at Born Digital, with no Alex Rivera placeholder left. A 1200×630 link-preview card is set as the SEO image, and every project has the role "Web Developer". Project pages now read their project in the page itself, so edits in Payload show on the next refresh in `astro dev`.
 
@@ -167,7 +167,7 @@ Key relationships
 | W1 | Home page carrying all information | **Done: renders from Payload** | 2 |
 | W2 | Project page template at `/work/[slug]`: hero, project type, details, overview, case study, next project | **Done** | 3 |
 | W3 | Links between pages: cards and index rows open project pages; project pages link back and to the next project | **Done** | 3 |
-| W4 | SEO basics: per-page title and description, Open Graph image, `sitemap.xml`, `robots.txt` | **Done.** Addresses use `SITE_URL`, which must be set at deploy | 4 |
+| W4 | SEO basics: per-page title and description, Open Graph image, `sitemap.xml`, `robots.txt` | **Done.** Addresses use `SITE_URL` when set, then Vercel's production project domain, with a localhost fallback for local development | 4 |
 | W5 | Responsive and accessible: works at 375px, keyboard-navigable, contrast-checked | **Done:** axe finds no violations; skip link; focus styles; contrast checked, including over the hero gradient | 4 |
 | W6 | 404 page | **Done** | 4 |
 
@@ -296,7 +296,7 @@ Relationships: `projects.image` references `media` (and any images placed inside
 - Exit: pages share well as links and pass an accessibility scan.
 - Status: **done** (2026-11-24).
   - `sitemap.xml` and `robots.txt` are generated from the projects list by `src/pages/sitemap.xml.ts` and `src/pages/robots.txt.ts` (no extra package). The 404 page is left out of the sitemap and marked `noindex`.
-  - Every page has a canonical link and `og:url`, built from `SITE_URL`. Until it is set they point at `http://localhost:4321`, so **set `SITE_URL` before the first public build**.
+  - Every page has a canonical link and `og:url`. `SITE_URL` overrides the public URL; Vercel builds fall back to `VERCEL_PROJECT_PRODUCTION_URL`, and local builds fall back to `http://localhost:4322`.
   - 404 page: "Nothing lives here." in the split-anchor layout, a link to the index and the first four projects by Order.
   - Favicon: a Chalk "R" on a Charcoal tile with a Cobalt dot (`#6d8ae0`) (recoloured for v11) (`favicon.svg`, plus `favicon.ico` and `apple-touch-icon.png` made from it).
   - Accessibility: axe-core (WCAG 2.2 AA and best practices) found no violations. Added a skip link and themed text selection. The arrow in a nav label typed in the CMS ("Contact ↗") is hidden from screen readers. The hero's small text is `#4f4f48` instead of the usual greys, because at the gradient's darkest point the usual greys measured about 3.5:1; it is now 5:1.
@@ -337,7 +337,7 @@ Sizes are rough guesses: S is under an hour, M is a session, L is a few sessions
 - Content lives in the CMS, not in code. Layout and copy that never changes can stay in components.
 - Components are Astro files with scoped `<style>`; shared colors and type come from CSS variables in `global.css`.
 - Every image has meaningful alt text; the CMS enforces it on `Media`.
-- Environment variables: `PAYLOAD_URL` and `SITE_URL` (the public address, for canonical links and the sitemap) for `apps/web`; `DATABASE_URL` and `PAYLOAD_SECRET` for `apps/cms`.
+- Environment variables: `PAYLOAD_URL` for the CMS API and optional `SITE_URL` override for canonical links and the sitemap in `apps/web` (Vercel otherwise uses `VERCEL_PROJECT_PRODUCTION_URL`); `DATABASE_URL` and `PAYLOAD_SECRET` for `apps/cms`.
 - Remote images: the CMS host must be listed in `image.remotePatterns` in `apps/web/astro.config.mjs` (today any `http://localhost` port, so the local CMS can run on another port). Add the production CMS or storage host in Phase 5.
 - Local database: Postgres runs in Docker (`cms-postgres-1`, volume `cms_pgdata`). If Payload says "There was an error initializing Payload", the container has usually stopped: run `docker compose up -d postgres` in `apps/cms`.
 - Port clash: another local project may already use 3000 and 4321. Then run the CMS with `pnpm dev -p 3001` in `apps/cms` and the site with `PAYLOAD_URL=http://localhost:3001 pnpm dev --port 4322` in `apps/web` (also for `pnpm build`).
