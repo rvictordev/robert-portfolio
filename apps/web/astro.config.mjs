@@ -1,9 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// The public address of the site, used for canonical links, link previews and the sitemap.
-// Set SITE_URL on the host when the domain is chosen (Phase 5).
-const site = process.env.SITE_URL ?? 'http://localhost:4321';
+// Use an explicit public URL when supplied. Vercel's production project domain is a safe
+// fallback for deploy previews too, so their canonical URLs still point to the live site.
+// Local development keeps its own origin.
+const site =
+  process.env.SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'http://localhost:4322');
 
 // The CMS the images come from: PAYLOAD_URL on Vercel (the hosted CMS), localhost here.
 const cms = new URL(process.env.PAYLOAD_URL ?? 'http://localhost:3000');

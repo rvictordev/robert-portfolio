@@ -254,8 +254,56 @@ const headlineLines = (hero.headline ?? '').split('\n');
 	}
 
 	@media (max-width: 760px) {
-		.intro.has-portrait {
+		.intro {
+			/* The sticky header uses the first part of the viewport; let the hero fill the rest. */
+			min-height: calc(100vh - var(--header-h));
+			min-height: calc(100svh - var(--header-h));
+			/* Break out of the page's inset content column so the mobile hero spans the screen. */
+			width: 100vw;
+			margin-left: calc(50% - 50vw);
+			padding: clamp(20px, 3vh, 28px) 16px;
 			grid-template-columns: 1fr;
+			align-content: center;
+			justify-items: center;
+			text-align: center;
+			grid-template-areas:
+				'eyebrow'
+				'headline'
+				'note';
+		}
+
+		.eyebrow {
+			justify-self: center;
+		}
+
+		h1 {
+			font-size: clamp(40px, 12vw, 52px);
+			margin-top: 8px;
+		}
+
+		.intro-note {
+			width: 100%;
+			align-items: center;
+			margin-top: 14px;
+		}
+
+		.intro-note p {
+			font-size: 15px;
+			line-height: 1.45;
+		}
+
+		.arrow-link {
+			min-height: 48px;
+			justify-content: center;
+			white-space: nowrap;
+			margin-top: 8px;
+			padding: 14px 0 8px;
+		}
+
+		.intro.has-portrait {
+			/* Override the more-specific desktop split grid so the mobile stack uses the full row. */
+			grid-template-columns: minmax(0, 1fr);
+			column-gap: 0;
 			grid-template-rows: auto;
 			grid-template-areas:
 				'eyebrow'
@@ -265,32 +313,77 @@ const headlineLines = (hero.headline ?? '').split('\n');
 		}
 
 		.portrait {
-			justify-self: start;
-			margin-top: 40px;
-			max-width: 320px;
+			justify-self: center;
+			width: min(60vw, 220px);
+			max-width: 220px;
+			margin-top: clamp(12px, 2vh, 18px);
 		}
 
 		.has-portrait .intro-note {
-			margin-top: 32px;
+			margin-top: clamp(12px, 2vh, 18px);
 		}
 
+		.has-portrait .arrow-link {
+			margin-top: 4px;
+		}
+	}
+
+	/* Compress the portrait and display type on short phones. The hero can still grow for
+	   longer CMS copy; it never hides content to force an exact height. */
+	@media (max-width: 760px) and (max-height: 700px) {
 		.intro {
-			padding: 74px 0 64px;
-			grid-template-columns: 1fr;
-			grid-template-areas:
-				'eyebrow'
-				'headline'
-				'note';
+			padding-block: 14px;
 		}
 
-		.intro-note {
-			margin-top: 34px;
+		.intro h1 {
+			font-size: clamp(38px, 11vw, 46px);
+			margin-top: 6px;
+		}
+
+		.portrait {
+			width: min(46vw, 140px);
+			margin-top: 10px;
+		}
+
+		.has-portrait .intro-note {
+			margin-top: 10px;
 		}
 	}
 
 	@media (max-width: 420px) {
 		h1 {
-			font-size: 54px;
+			font-size: 50px;
+		}
+	}
+
+	@media (max-width: 360px) and (max-height: 620px) {
+		.intro {
+			padding-block: 8px;
+		}
+
+		.intro h1 {
+			font-size: clamp(34px, 10.5vw, 38px);
+			margin-top: 4px;
+		}
+
+		.portrait {
+			width: min(36vw, 124px);
+			margin-top: 6px;
+		}
+
+		.has-portrait .intro-note {
+			margin-top: 6px;
+		}
+
+		.has-portrait .intro-note p {
+			font-size: 14px;
+			line-height: 1.35;
+		}
+
+		.has-portrait .arrow-link {
+			min-height: 44px;
+			margin-top: 2px;
+			padding: 12px 0 6px;
 		}
 	}
 </style>
